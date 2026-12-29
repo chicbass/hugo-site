@@ -1,10 +1,44 @@
 {{ define "main" }}
-  <h1>{{ .Title }}</h1>
+  <article class="post">
+    <header class="post__head">
+      {{- with .GetTerms "tags" }}
+      <ul class="post__tags">
+        {{- range . }}
+        <li><a class="tag" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+        {{- end }}
+      </ul>
+      {{- end }}
+      <h1 class="post__title">{{ partial "fn/title.html" . }}</h1>
+      {{- if not .Date.IsZero }}
+      <time class="date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>
+      {{- end }}
+    </header>
 
-  {{ $dateMachine := .Date | time.Format "2006-01-02T15:04:05-07:00" }}
-  {{ $dateHuman := .Date | time.Format ":date_long" }}
-  <time datetime="{{ $dateMachine }}">{{ $dateHuman }}</time>
+    <div class="prose">
+      {{ .Content }}
+    </div>
 
-  {{ .Content }}
-  {{ partial "terms.html" (dict "taxonomy" "tags" "page" .) }}
+    {{- if or .PrevInSection .NextInSection }}
+    <nav class="pager" aria-label="앞뒤 글">
+      {{- with .NextInSection }}
+      <a class="pager__link" href="{{ .RelPermalink }}"><span class="pager__label">다음 글</span>{{ partial "fn/title.html" . }}</a>
+      {{- end }}
+      {{- with .PrevInSection }}
+      <a class="pager__link pager__link--prev" href="{{ .RelPermalink }}"><span class="pager__label">이전 글</span>{{ partial "fn/title.html" . }}</a>
+      {{- end }}
+    </nav>
+    {{- end }}
+  </article>
+
+  {{- $others := where site.RegularPages "Permalink" "ne" .Permalink | first 3 }}
+  {{- with $others }}
+  <section class="block">
+    <h2 class="block__head">다른 글</h2>
+    <div class="grid">
+      {{- range . }}
+        {{ partial "card.html" . }}
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
 {{ end }}

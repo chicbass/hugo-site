@@ -1,9 +1,72 @@
 {{ define "main" }}
-  {{ .Content }}
-  {{ range site.RegularPages }}
-    <section>
-      <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-      {{ .Summary }}
-    </section>
-  {{ end }}
+  {{- $pages := site.RegularPages }}
+  {{- if not $pages }}
+    <p class="empty">아직 글이 없습니다. content/posts 폴더에 첫 글을 써 보세요.</p>
+  {{- end }}
+
+  {{- range first 1 $pages }}
+  {{- $title := partial "fn/title.html" . }}
+  <section class="lead" aria-label="머리기사와 최신 글">
+    <article class="lead__main">
+      <a class="lead__media" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+        {{- partial "thumb.html" (dict "page" . "size" "1200x675") -}}
+      </a>
+      <div class="lead__box">
+        {{- range first 1 (.GetTerms "tags") }}
+        <a class="tag tag--onink" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+        {{- end }}
+        <h2 class="lead__title"><a href="{{ .RelPermalink }}">{{ $title }}</a></h2>
+        {{- with .Summary | plainify | strings.TrimSpace }}
+        <p class="lead__sum">{{ . | truncate 110 }}</p>
+        {{- end }}
+        {{- if not .Date.IsZero }}
+        <time class="date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>
+        {{- end }}
+      </div>
+    </article>
+
+    {{- with $pages | after 1 | first 4 }}
+    <div class="latest">
+      <h2 class="latest__head">최신 글</h2>
+      <ul class="latest__list">
+        {{- range . }}
+        <li class="latest__item">
+          <a class="latest__media" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+            {{- partial "thumb.html" (dict "page" . "size" "200x150") -}}
+          </a>
+          <div>
+            <h3 class="latest__title"><a href="{{ .RelPermalink }}">{{ partial "fn/title.html" . }}</a></h3>
+            {{- if not .Date.IsZero }}
+            <time class="date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>
+            {{- end }}
+          </div>
+        </li>
+        {{- end }}
+      </ul>
+    </div>
+    {{- end }}
+  </section>
+  {{- end }}
+
+  {{- with $pages | after 5 | first 12 }}
+  <section class="block">
+    <h2 class="block__head">더 많은 글</h2>
+    <div class="grid">
+      {{- range . }}
+        {{ partial "card.html" . }}
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+
+  {{- with site.Taxonomies.tags }}
+  <section class="block">
+    <h2 class="block__head">태그로 찾기</h2>
+    <ul class="tagwall">
+      {{- range .ByCount }}
+      <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}<span class="tagwall__n">{{ .Count }}</span></a></li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
 {{ end }}

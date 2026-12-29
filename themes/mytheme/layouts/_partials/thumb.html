@@ -1,0 +1,29 @@
+{{- /*
+글의 대표 이미지를 지정한 크기로 잘라 보여 준다.
+머리말의 image 값, 없으면 글 폴더의 첫 이미지를 쓴다.
+이미지가 없으면 제목 첫 글자로 만든 색 타일을 보여 준다.
+
+@example: {{ partial "thumb.html" (dict "page" . "size" "640x400") }}
+*/ -}}
+{{- $page := .page -}}
+{{- $size := .size | default "640x400" -}}
+{{- $img := false -}}
+{{- with $page.Params.image -}}
+  {{- with $page.Resources.Get . }}{{ $img = . }}{{ end -}}
+{{- end -}}
+{{- if not $img -}}
+  {{- range first 1 ($page.Resources.ByType "image") }}{{ $img = . }}{{ end -}}
+{{- end -}}
+{{- $ok := false -}}
+{{- if $img -}}
+  {{- if in (slice "jpeg" "png" "webp") $img.MediaType.SubType }}{{ $ok = true }}{{ end -}}
+{{- end -}}
+{{- if $ok -}}
+  {{- with $img.Fill (printf "%s webp q78" $size) -}}
+    <img class="thumb" src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy">
+  {{- end -}}
+{{- else -}}
+  {{- $t := partial "fn/title.html" $page -}}
+  {{- $h := mod (hash.FNV32a $t) 360 -}}
+  <span class="thumb thumb--blank" style="{{ printf "--h:%d" $h | safeCSS }}" aria-hidden="true">{{ substr $t 0 1 }}</span>
+{{- end -}}

@@ -1,0 +1,8 @@
+{{- /* 글 제목을 돌려준다. 머리말에 title이 없으면 파일(폴더) 이름을 쓴다. */ -}}
+{{- $title := .Title -}}
+{{- if not $title -}}
+  {{- with .File -}}
+    {{- $title = .ContentBaseName -}}
+  {{- end -}}
+{{- end -}}
+{{- return (or $title "제목 없음") -}}

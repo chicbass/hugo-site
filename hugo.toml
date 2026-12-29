@@ -2,6 +2,11 @@ baseURL = 'https://example.org/'
 locale = 'ko-kr'
 title = 'My Hugo Site'
 theme = 'mytheme'
+hasCJKLanguage = true
+
+[params]
+  # 머리띠의 사이트 제목 아래에 나오는 한 줄 소개
+  description = '새 글과 이야기를 모아 보는 곳'
 
 # 옵시디언 템플릿 폴더는 사이트 글에서 제외한다
 [[module.mounts]]

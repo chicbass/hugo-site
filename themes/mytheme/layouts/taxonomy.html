@@ -1,7 +1,15 @@
 {{ define "main" }}
-  <h1>{{ .Title }}</h1>
-  {{ .Content }}
-  {{ range .Pages }}
-    <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-  {{ end }}
+  <header class="pagehead">
+    <h1 class="pagehead__title">태그</h1>
+    <p class="pagehead__count">태그 {{ len .Pages }}개</p>
+  </header>
+  {{- with .Data.Terms }}
+  <ul class="tagwall tagwall--big">
+    {{- range .ByCount }}
+    <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}<span class="tagwall__n">{{ .Count }}</span></a></li>
+    {{- end }}
+  </ul>
+  {{- else }}
+  <p class="empty">아직 태그가 없습니다. 글 머리말의 tags에 태그를 넣어 보세요.</p>
+  {{- end }}
 {{ end }}

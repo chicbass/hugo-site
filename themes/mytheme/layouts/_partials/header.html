@@ -1,2 +1,25 @@
-<h1>{{ site.Title }}</h1>
-{{ partial "menu.html" (dict "menuID" "main" "page" .) }}
+<header class="masthead">
+  <div class="wrap masthead__in">
+    <a class="masthead__title" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    {{- with site.Params.description }}
+    <p class="masthead__desc">{{ . }}</p>
+    {{- end }}
+  </div>
+</header>
+<nav class="tabs" aria-label="주 메뉴">
+  <ul class="wrap tabs__list">
+    <li><a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>홈</a></li>
+    {{- $here := .RelPermalink }}
+    {{- with site.Taxonomies.tags }}
+      {{- range first 6 .ByCount }}
+    <li><a href="{{ .Page.RelPermalink }}"{{ if eq $here .Page.RelPermalink }} aria-current="page"{{ end }}>{{ .Page.LinkTitle }}</a></li>
+      {{- end }}
+    {{- end }}
+    {{- with site.GetPage "/posts" }}
+    <li class="tabs__all"><a href="{{ .RelPermalink }}"{{ if eq $here .RelPermalink }} aria-current="page"{{ end }}>전체 글</a></li>
+    {{- end }}
+    {{- with site.GetPage "/tags" }}
+    <li><a href="{{ .RelPermalink }}"{{ if eq $here .RelPermalink }} aria-current="page"{{ end }}>태그</a></li>
+    {{- end }}
+  </ul>
+</nav>

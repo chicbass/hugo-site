@@ -1,10 +1,15 @@
 {{ define "main" }}
-  <h1>{{ .Title }}</h1>
-  {{ .Content }}
-  {{ range .Pages }}
-    <section>
-      <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-      {{ .Summary }}
-    </section>
-  {{ end }}
+  <header class="pagehead">
+    <h1 class="pagehead__title">{{ partial "fn/title.html" . }}</h1>
+    <p class="pagehead__count">글 {{ len .RegularPages }}편</p>
+  </header>
+  {{- if .RegularPages }}
+  <div class="grid">
+    {{- range .RegularPages }}
+      {{ partial "card.html" . }}
+    {{- end }}
+  </div>
+  {{- else }}
+  <p class="empty">이 묶음에는 아직 글이 없습니다.</p>
+  {{- end }}
 {{ end }}

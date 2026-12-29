@@ -1,0 +1,29 @@
+{{- /*
+본문 이미지 규칙.
+글 폴더에 든 이미지는 가로 1200픽셀을 넘으면 1200으로 줄이고 WebP로 바꿔서 내보낸다.
+그 밖의 이미지(외부 주소 등)는 주소 그대로 쓴다.
+*/ -}}
+{{- $maxWidth := 1200 -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $src := .Destination -}}
+{{- $w := 0 -}}
+{{- $h := 0 -}}
+{{- if not $u.IsAbs -}}
+  {{- with .Page.Resources.Get (strings.TrimPrefix "./" $u.Path) -}}
+    {{- $img := . -}}
+    {{- if in (slice "jpeg" "png" "webp") .MediaType.SubType -}}
+      {{- if gt .Width $maxWidth -}}
+        {{- $img = .Resize (printf "%dx webp q80" $maxWidth) -}}
+      {{- else -}}
+        {{- $img = .Process "webp q80" -}}
+      {{- end -}}
+      {{- $w = $img.Width -}}
+      {{- $h = $img.Height -}}
+    {{- end -}}
+    {{- $src = $img.RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}"
+  {{- with .Title }} title="{{ . }}"{{ end }}
+  {{- if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy">
+{{- /**/ -}}

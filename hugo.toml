@@ -2,3 +2,9 @@ baseURL = 'https://example.org/'
 locale = 'ko-kr'
 title = 'My Hugo Site'
 theme = 'mytheme'
+
+# 옵시디언 템플릿 폴더는 사이트 글에서 제외한다
+[[module.mounts]]
+source = 'content'
+target = 'content'
+files = ['! posts/templete/**']
